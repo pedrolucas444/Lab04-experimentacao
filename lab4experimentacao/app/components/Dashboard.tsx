@@ -39,6 +39,12 @@ import {
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState("context");
+  
+  // Estado: Controla a visibilidade dos Radares (Context)
+  const [activeRadarSeries, setActiveRadarSeries] = useState({ Pré: true, Pós: true });
+
+  // --- NOVO ESTADO: Controla a visibilidade das Áreas (RQ2) ---
+  const [activeAreaRq2, setActiveAreaRq2] = useState({ Pré: true, Pós: true });
 
   // --- FUNÇÃO DE FORMATAÇÃO DE EIXOS CORRIGIDA ---
   const formatAxis = (value) => {
@@ -215,15 +221,47 @@ export default function Dashboard() {
             </div>
 
             <div className="grid lg:grid-cols-3 gap-6">
-              {/* RadarChart atualizado apenas aqui com a cor vermelha no Pré */}
+              
               <ChartCard title="Radar de Impacto Geral" className="lg:col-span-1">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart cx="50%" cy="50%" outerRadius="65%" data={overviewData}>
                     <PolarGrid stroke="#e2e8f0" />
                     <PolarAngleAxis dataKey="metric" tick={{ fill: '#475569', fontSize: 11 }} />
-                    <Radar name="Pré" dataKey="Pré" stroke="#ef4444" fill="#f87171" fillOpacity={0.5} />
-                    <Radar name="Pós" dataKey="Pós" stroke="#10b981" fill="#34d399" fillOpacity={0.6} />
-                    <Legend wrapperStyle={{ paddingTop: '20px' }}/>
+                    
+                    {activeRadarSeries.Pré && (
+                      <Radar name="Pré" dataKey="Pré" stroke="#ef4444" fill="#f87171" fillOpacity={0.5} />
+                    )}
+                    
+                    {activeRadarSeries.Pós && (
+                      <Radar name="Pós" dataKey="Pós" stroke="#10b981" fill="#34d399" fillOpacity={0.6} />
+                    )}
+
+                    <Legend 
+                      verticalAlign="bottom"
+                      content={() => (
+                        <div className="flex justify-center gap-6 pt-5">
+                          <button
+                            onClick={() => setActiveRadarSeries(prev => ({ ...prev, Pré: !prev.Pré }))}
+                            className={`flex items-center gap-2 text-sm font-semibold transition-all focus:outline-none hover:opacity-80 ${
+                              !activeRadarSeries.Pré ? 'opacity-30 grayscale' : 'opacity-100'
+                            }`}
+                          >
+                            <div className="w-3 h-3 rounded-sm bg-[#ef4444]"></div>
+                            <span>Pré</span>
+                          </button>
+                          
+                          <button
+                            onClick={() => setActiveRadarSeries(prev => ({ ...prev, Pós: !prev.Pós }))}
+                            className={`flex items-center gap-2 text-sm font-semibold transition-all focus:outline-none hover:opacity-80 ${
+                              !activeRadarSeries.Pós ? 'opacity-30 grayscale' : 'opacity-100'
+                            }`}
+                          >
+                            <div className="w-3 h-3 rounded-sm bg-[#10b981]"></div>
+                            <span>Pós</span>
+                          </button>
+                        </div>
+                      )}
+                    />
                     <Tooltip formatter={formatTooltip} />
                   </RadarChart>
                 </ResponsiveContainer>
@@ -348,6 +386,7 @@ export default function Dashboard() {
                 </ResponsiveContainer>
               </ChartCard>
 
+              {/* --- Gráfico de Área Interativo --- */}
               <ChartCard title="Tendência de Complexidade / KLOC (Área)">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={rq2Data} margin={{ top: 20, right: 30, left: 10, bottom: 0 }}>
@@ -365,9 +404,40 @@ export default function Dashboard() {
                     <XAxis dataKey="metric" tick={{ fill: '#475569' }} axisLine={false} tickLine={false}/>
                     <YAxis width={65} tickFormatter={formatAxis} domain={['dataMin - 5', 'dataMax + 5']} tick={{ fill: '#475569' }} axisLine={false} tickLine={false}/>
                     <Tooltip formatter={formatTooltip} />
-                    <Legend />
-                    <Area type="monotone" dataKey="Pré" stroke="#94a3b8" fillOpacity={1} fill="url(#colorPreRq2)" />
-                    <Area type="monotone" dataKey="Pós" stroke="#10b981" fillOpacity={1} fill="url(#colorPosRq2)" />
+                    
+                    {activeAreaRq2.Pré && (
+                      <Area type="monotone" dataKey="Pré" stroke="#94a3b8" fillOpacity={1} fill="url(#colorPreRq2)" />
+                    )}
+                    {activeAreaRq2.Pós && (
+                      <Area type="monotone" dataKey="Pós" stroke="#10b981" fillOpacity={1} fill="url(#colorPosRq2)" />
+                    )}
+
+                    <Legend 
+                      verticalAlign="bottom"
+                      content={() => (
+                        <div className="flex justify-center gap-6 pt-5">
+                          <button
+                            onClick={() => setActiveAreaRq2(prev => ({ ...prev, Pré: !prev.Pré }))}
+                            className={`flex items-center gap-2 text-sm font-semibold transition-all focus:outline-none hover:opacity-80 ${
+                              !activeAreaRq2.Pré ? 'opacity-30 grayscale' : 'opacity-100'
+                            }`}
+                          >
+                            <div className="w-3 h-3 rounded-sm bg-[#94a3b8]"></div>
+                            <span>Pré</span>
+                          </button>
+                          
+                          <button
+                            onClick={() => setActiveAreaRq2(prev => ({ ...prev, Pós: !prev.Pós }))}
+                            className={`flex items-center gap-2 text-sm font-semibold transition-all focus:outline-none hover:opacity-80 ${
+                              !activeAreaRq2.Pós ? 'opacity-30 grayscale' : 'opacity-100'
+                            }`}
+                          >
+                            <div className="w-3 h-3 rounded-sm bg-[#10b981]"></div>
+                            <span>Pós</span>
+                          </button>
+                        </div>
+                      )}
+                    />
                   </AreaChart>
                 </ResponsiveContainer>
               </ChartCard>
